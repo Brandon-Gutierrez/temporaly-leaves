@@ -1,6 +1,6 @@
 #
 # Imágenes de producción de la API. El contexto de build es la raíz de este
-# repositorio; docker/docker-compose.yml construye las dos:
+# repositorio; el docker-compose.yml general (carpeta superior) construye las dos:
 #   target nginx -> servidor web de la API (HTTP/HTTPS).
 #   target prod  -> Laravel con php-fpm y el planificador (crond). Es la última
 #                   etapa: la que sale con un `docker build .` sin target.

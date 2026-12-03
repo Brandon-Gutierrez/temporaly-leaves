@@ -17,7 +17,6 @@ bootstrap/cache/*.php
 public/hot
 public/storage
 tests
-docker/docker-compose.yml
-docker/certs
+# Restos de despliegues anteriores (secretos y certificados): nunca en la imagen.
 docker/.env
-docker/.env.example
+docker/certs

@@ -6,8 +6,6 @@
 build
 test
 *.md
-# Secretos y archivos del despliegue: no entran en la imagen.
+# Restos de despliegues anteriores (secretos y certificados): nunca en la imagen.
 docker/.env
-docker/.env.example
 docker/certs
-docker/docker-compose.yml

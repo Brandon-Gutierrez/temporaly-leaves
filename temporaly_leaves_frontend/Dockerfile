@@ -1,7 +1,7 @@
 #
 # Panel web (Flutter Web) servido por nginx, con HTTPS y reenvío a la API. El
-# contexto de build es la raíz de este repositorio; el despliegue está en
-# docker/docker-compose.yml (ver README.md).
+# contexto de build es la raíz de este repositorio; el despliegue está en el
+# docker-compose.yml general, en la carpeta superior.
 #
 # Al ejecutar la imagen hay que indicar BACKEND_URL, la dirección de la API:
 # nginx le reenvía /api, /sanctum y /up, y el resto lo sirve Flutter.
@@ -39,14 +39,12 @@ RUN flutter build web --release --dart-define=API_BASE_URL="${API_BASE_URL}"
 # ---------------------------------------------------------------- nginx
 FROM nginx:1.27-alpine AS prod
 
-RUN apk add --no-cache openssl
-
 COPY --from=build /app/build/web /usr/share/nginx/html
 COPY docker/nginx/default.conf.template /etc/nginx/templates/default.conf.template
 COPY docker/nginx/api-proxy.conf /etc/nginx/api-proxy.conf
-# Al arrancar: valida BACKEND_URL y, si falta el certificado, genera uno autofirmado.
+# Al arrancar valida BACKEND_URL. El certificado se monta en /etc/nginx/certs: es
+# el mismo de la API, que lo genera si falta.
 COPY --chmod=755 docker/nginx/05-check-backend-url.sh /docker-entrypoint.d/05-check-backend-url.sh
-COPY --chmod=755 docker/nginx/10-selfsigned-cert.sh /docker-entrypoint.d/10-selfsigned-cert.sh
 
 # Valores por defecto de la configuración de nginx. BACKEND_URL no tiene: es obligatorio.
 ENV PUBLIC_HTTPS_PORT=443 \

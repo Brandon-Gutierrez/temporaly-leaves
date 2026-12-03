@@ -1,6 +1,6 @@
 # nginx de la API. Dos entradas con las mismas rutas:
 #   443 (publicado)  -> HTTPS para la app móvil y cualquier cliente de fuera.
-#   80 (sin publicar) -> solo para la web del mismo servidor, por la red compartida de Docker.
+#   80 (sin publicar) -> solo para la web, por la red interna de Docker.
 # El entrypoint de nginx sustituye ${TRUSTED_PROXY}.
 
 # El DNS interno de Docker resuelve "app" aunque el contenedor se recree.

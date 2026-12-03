@@ -1,7 +1,8 @@
 #!/bin/sh
 # Si no hay certificado en /etc/nginx/certs, genera uno autofirmado para que
-# nginx pueda arrancar. Para producción real, coloca fullchain.pem y privkey.pem
-# en la carpeta docker/certs del host (se monta en esa ruta) y reinicia el contenedor.
+# nginx pueda arrancar. La web usa este mismo certificado. Para producción real,
+# coloca fullchain.pem y privkey.pem en la carpeta certs/ que está junto al
+# docker-compose.yml (se monta en esa ruta) y reinicia nginx y web.
 set -e
 
 CERT_DIR=/etc/nginx/certs

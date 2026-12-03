@@ -1,2 +1,3 @@
-# Secretos de este despliegue: no se versionan.
+# Secretos y certificados de este despliegue: no se versionan.
 .env
+certs/
