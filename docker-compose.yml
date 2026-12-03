@@ -1,0 +1,84 @@
+# Control de salidas temporales — sistema completo (producción).
+#
+# Orden de arranque: cada paso espera a que el anterior esté bien.
+#   1. db-check    confirma que PostgreSQL y Redis (externos) responden.
+#   2. app, nginx  API: Laravel (php-fpm y tareas programadas) y su servidor web.
+#   3. web         panel Flutter.
+#
+# app, nginx y web se toman de los compose de cada repositorio (extends); aquí
+# solo se añade el orden y lo que cambia al levantarlos juntos.
+#
+#   docker network create --subnet 172.30.0.0/24 control-salidas   # una sola vez
+#   cp .env.example .env                                           # completar
+#   docker compose up -d --build
+#
+# Las migraciones y los datos iniciales se ejecutan a mano (ver README.md).
+
+name: control-salidas-completo
+
+services:
+  # --- 1. Base de datos --------------------------------------------------------
+  # Se ejecuta una vez en cada `up` y termina. Si PostgreSQL o Redis no responden
+  # a tiempo, sale con error y no se levanta nada más. Solo conecta: no escribe.
+  db-check:
+    # La imagen de la API: conecta con su misma configuración, credenciales y TLS.
+    # La construye el servicio app; no existe en ningún registro.
+    image: control-salidas-api:prod
+    pull_policy: never
+    command: ["php", "docker/wait-for-services.php", "${DB_CHECK_TIMEOUT:-120}"]
+    restart: "no"
+    # Debe coincidir con la conexión de `app` en el compose del backend.
+    environment:
+      APP_ENV: production
+      LOG_CHANNEL: stderr
+      DB_CONNECTION: pgsql
+      DB_HOST: ${DB_HOST:?Define DB_HOST en .env}
+      DB_PORT: ${DB_PORT:-5432}
+      DB_DATABASE: ${DB_DATABASE:?Define DB_DATABASE en .env}
+      DB_USERNAME: ${DB_USERNAME:?Define DB_USERNAME en .env}
+      DB_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD en .env}
+      DB_SSLMODE: ${DB_SSLMODE:-prefer}
+      REDIS_CLIENT: predis
+      REDIS_HOST: ${REDIS_HOST:?Define REDIS_HOST en .env}
+      REDIS_PORT: ${REDIS_PORT:-6379}
+      REDIS_SCHEME: ${REDIS_SCHEME:-tcp}
+      REDIS_USERNAME: ${REDIS_USERNAME:-}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      REDIS_DB: ${REDIS_DB:-0}
+
+  # --- 2. Backend --------------------------------------------------------------
+  app:
+    extends:
+      file: ./temporaly_leaves_backend/docker/docker-compose.yml
+      service: app
+    depends_on:
+      db-check:
+        condition: service_completed_successfully
+
+  nginx:
+    extends:
+      file: ./temporaly_leaves_backend/docker/docker-compose.yml
+      service: nginx
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      # En el .env general hay dos proxies distintos: este es el de la API.
+      TRUSTED_PROXY: ${API_TRUSTED_PROXY:-172.30.0.0/24}
+
+  # --- 3. Frontend -------------------------------------------------------------
+  web:
+    extends:
+      file: ./temporaly_leaves_frontend/docker/docker-compose.yml
+      service: web
+    depends_on:
+      nginx:
+        condition: service_healthy
+    environment:
+      TRUSTED_PROXY: ${WEB_TRUSTED_PROXY:-127.0.0.1/32}
+
+networks:
+  # La misma red que usan los despliegues por separado; se crea a mano una vez.
+  shared:
+    name: ${SHARED_NETWORK:-control-salidas}
+    external: true
