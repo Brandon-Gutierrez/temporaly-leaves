@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         colors="true"
+>
+    <testsuites>
+        <testsuite name="Feature">
+            <directory>tests/Feature</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory>app</directory>
+        </include>
+    </source>
+    <php>
+        <!-- Dentro de Docker estas variables ya existen en el entorno (p. ej.
+             DB_CONNECTION=pgsql). Laravel lee primero $_SERVER y después $_ENV, así
+             que se fijan ambos (<server> y <env force>): si no, las pruebas usarían
+             la base real y RefreshDatabase la borraría. -->
+        <server name="APP_ENV" value="testing"/>
+        <env name="APP_ENV" value="testing" force="true"/>
+        <server name="APP_MAINTENANCE_DRIVER" value="file"/>
+        <env name="APP_MAINTENANCE_DRIVER" value="file" force="true"/>
+        <server name="BCRYPT_ROUNDS" value="4"/>
+        <env name="BCRYPT_ROUNDS" value="4" force="true"/>
+        <server name="CACHE_STORE" value="array"/>
+        <env name="CACHE_STORE" value="array" force="true"/>
+        <server name="DB_CONNECTION" value="sqlite"/>
+        <env name="DB_CONNECTION" value="sqlite" force="true"/>
+        <server name="DB_DATABASE" value=":memory:"/>
+        <env name="DB_DATABASE" value=":memory:" force="true"/>
+        <server name="MAIL_MAILER" value="array"/>
+        <env name="MAIL_MAILER" value="array" force="true"/>
+        <server name="QUEUE_CONNECTION" value="sync"/>
+        <env name="QUEUE_CONNECTION" value="sync" force="true"/>
+        <server name="SESSION_DRIVER" value="array"/>
+        <env name="SESSION_DRIVER" value="array" force="true"/>
+        <server name="GEOFENCE_RADIUS_METERS" value="50"/>
+        <env name="GEOFENCE_RADIUS_METERS" value="50" force="true"/>
+        <server name="GEOFENCE_MAX_ACCURACY_METERS" value="30"/>
+        <env name="GEOFENCE_MAX_ACCURACY_METERS" value="30" force="true"/>
+        <server name="SUPERADMIN_ITEM" value=""/>
+        <env name="SUPERADMIN_ITEM" value="" force="true"/>
+    </php>
+</phpunit>
